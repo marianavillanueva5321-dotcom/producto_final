@@ -15,6 +15,13 @@ public class producto_final {
     static int cantidadPeinados = 0;
     static double subtotal = 0;
 
+// Arreglos Registro de informacion de los clientes
+    static final int MAX = 50;
+    static String[] nombres = new String[MAX];
+    static String[] fechas = new String[MAX];
+    static double[] totales = new double[MAX];
+    static int totalClientes = 0; 
+
 // Lectura segura de enteros (punto 6)
     static int leerEntero() {
         while (!scanner.hasNextInt()) {
@@ -33,7 +40,8 @@ public class producto_final {
         System.out.println("2.- Menú de servicios");
         System.out.println("3.- Pagar");
         System.out.println("4.- Reporte");
-        System.out.println("5.- Salir");
+        System.out.println("5.- Busqueda de Clientes");
+        System.out.println("6.- Salir");
         System.out.print("Elige una opción: ");
     }
 
@@ -65,6 +73,31 @@ public class producto_final {
 
         return fechaCita;
     }
+
+// Contador y Guardado de Clientes registrados
+
+    static boolean guardarCliente(String nombre, String fecha, double total) {
+    if (totalClientes >= MAX) {
+        return false;
+    }
+    nombres[totalClientes] = nombre;
+    fechas[totalClientes] = fecha;
+    totales[totalClientes] = total;
+    totalClientes++;
+    return true;
+}
+
+// Busqueda de Cliente
+
+static int buscarCliente(String nombreBuscado) {
+    nombreBuscado = nombreBuscado.trim();
+    for (int i = 0; i < totalClientes; i++) {
+        if (nombres[i].equalsIgnoreCase(nombreBuscado)) {
+            return i;
+        }
+    }
+    return -1;
+}
 
 // Servicios
     static int precioServicio(int opcion) {
@@ -290,6 +323,12 @@ public class producto_final {
                         totalPagar = calcularTotal(subtotal, descuento, iva);
                         opcionPago = pedirFormaPago();
 
+                        // LLamado a Guardado de cliente
+                        boolean guardado = guardarCliente(nombreCliente, fechaCita, totalPagar);
+                        if (!guardado) {
+                            System.out.println("No hay espacio para más clientes");
+                        } else {
+                        
                         // Guardar copia del ticket para el reporte
                         ticketSubtotal = subtotal;
                         ticketCortes = cantidadCortes;
@@ -307,6 +346,7 @@ public class producto_final {
                         pagado = true;
                         System.out.println("Pago registrado");
                     }
+                }
                     break;
 
                 case 4:
@@ -323,14 +363,27 @@ public class producto_final {
                     break;
 
                 case 5:
+                System.out.println("Nombre a buscar");
+                String nombreBuscado = scanner.nextLine();
+                int posicion = buscarCliente(nombreBuscado);
+                
+                if (posicion == -1) {
+                    System.out.println("Cliente no encontrado");
+                } else {
+                    System.out.println("Cliente: " + nombres[posicion]);
+                    System.out.println("Fecha: " + fechas[posicion]);
+                    System.out.println("Total: $" + totales[posicion]);
+                }
+                    break;
+
+                case 6:
                     mostrarDespedida();
                     break;
 
                 default:
-                    System.out.println("Opción no válida, elige entre 1 y 5\n");
+                    System.out.println("Opción no válida, elige entre 1 y 6\n");
             }
 
-        } while (opcion != 5);
+        } while (opcion != 6);
     }
 }
-   
