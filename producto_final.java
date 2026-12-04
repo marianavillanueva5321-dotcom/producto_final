@@ -41,7 +41,8 @@ public class producto_final {
         System.out.println("3.- Pagar");
         System.out.println("4.- Reporte");
         System.out.println("5.- Busqueda de Clientes");
-        System.out.println("6.- Salir");
+        System.out.println("6.- Ordenar clientes por nombre");
+        System.out.println("7.- Salir");
         System.out.print("Elige una opción: ");
     }
 
@@ -77,27 +78,61 @@ public class producto_final {
 // Contador y Guardado de Clientes registrados
 
     static boolean guardarCliente(String nombre, String fecha, double total) {
-    if (totalClientes >= MAX) {
-        return false;
+        if (totalClientes >= MAX) {
+            return false;
+        }
+        nombres[totalClientes] = nombre;
+        fechas[totalClientes] = fecha;
+        totales[totalClientes] = total;
+        totalClientes++;
+        return true;
     }
-    nombres[totalClientes] = nombre;
-    fechas[totalClientes] = fecha;
-    totales[totalClientes] = total;
-    totalClientes++;
-    return true;
-}
 
 // Busqueda de Cliente
 
-static int buscarCliente(String nombreBuscado) {
-    nombreBuscado = nombreBuscado.trim();
-    for (int i = 0; i < totalClientes; i++) {
-        if (nombres[i].equalsIgnoreCase(nombreBuscado)) {
-            return i;
+    static int buscarCliente(String nombreBuscado) {
+        nombreBuscado = nombreBuscado.trim();
+        for (int i = 0; i < totalClientes; i++) {
+            if (nombres[i].equalsIgnoreCase(nombreBuscado)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+// Ordenamiento básico: clientes por nombre 
+    static void ordenarClientesPorNombre() {
+        for (int i = 0; i < totalClientes - 1; i++) {
+            for (int j = 0; j < totalClientes - 1 - i; j++) {
+                if (nombres[j].compareToIgnoreCase(nombres[j + 1]) > 0) {
+
+                    String tempNombre = nombres[j];
+                    nombres[j] = nombres[j + 1];
+                    nombres[j + 1] = tempNombre;
+
+                    String tempFecha = fechas[j];
+                    fechas[j] = fechas[j + 1];
+                    fechas[j + 1] = tempFecha;
+
+                    double tempTotal = totales[j];
+                    totales[j] = totales[j + 1];
+                    totales[j + 1] = tempTotal;
+                }
+            }
         }
     }
-    return -1;
-}
+
+    static void mostrarClientesOrdenados() {
+        if (totalClientes == 0) {
+            System.out.println("No hay clientes registrados");
+            return;
+        }
+        ordenarClientesPorNombre();
+        System.out.println("===== CLIENTES ORDENADOS POR NOMBRE =====");
+        for (int i = 0; i < totalClientes; i++) {
+            System.out.println((i + 1) + ".- " + nombres[i] + " | " + fechas[i] + " | $" + totales[i]);
+        }
+    }
 
 // Servicios
     static int precioServicio(int opcion) {
@@ -328,25 +363,25 @@ static int buscarCliente(String nombreBuscado) {
                         if (!guardado) {
                             System.out.println("No hay espacio para más clientes");
                         } else {
-                        
-                        // Guardar copia del ticket para el reporte
-                        ticketSubtotal = subtotal;
-                        ticketCortes = cantidadCortes;
-                        ticketShampoos = cantidadShampoos;
-                        ticketTintes = cantidadTintes;
-                        ticketPeinados = cantidadPeinados;
 
-                        // Reiniciar acumuladores al terminar el pago
-                        subtotal = 0;
-                        cantidadCortes = 0;
-                        cantidadShampoos = 0;
-                        cantidadTintes = 0;
-                        cantidadPeinados = 0;
+                            // Guardar copia del ticket para el reporte
+                            ticketSubtotal = subtotal;
+                            ticketCortes = cantidadCortes;
+                            ticketShampoos = cantidadShampoos;
+                            ticketTintes = cantidadTintes;
+                            ticketPeinados = cantidadPeinados;
 
-                        pagado = true;
-                        System.out.println("Pago registrado");
+                            // Reiniciar acumuladores al terminar el pago
+                            subtotal = 0;
+                            cantidadCortes = 0;
+                            cantidadShampoos = 0;
+                            cantidadTintes = 0;
+                            cantidadPeinados = 0;
+
+                            pagado = true;
+                            System.out.println("Pago registrado");
+                        }
                     }
-                }
                     break;
 
                 case 4:
@@ -363,27 +398,31 @@ static int buscarCliente(String nombreBuscado) {
                     break;
 
                 case 5:
-                System.out.println("Nombre a buscar");
-                String nombreBuscado = scanner.nextLine();
-                int posicion = buscarCliente(nombreBuscado);
-                
-                if (posicion == -1) {
-                    System.out.println("Cliente no encontrado");
-                } else {
-                    System.out.println("Cliente: " + nombres[posicion]);
-                    System.out.println("Fecha: " + fechas[posicion]);
-                    System.out.println("Total: $" + totales[posicion]);
-                }
+                    System.out.println("Nombre a buscar");
+                    String nombreBuscado = scanner.nextLine();
+                    int posicion = buscarCliente(nombreBuscado);
+
+                    if (posicion == -1) {
+                        System.out.println("Cliente no encontrado");
+                    } else {
+                        System.out.println("Cliente: " + nombres[posicion]);
+                        System.out.println("Fecha: " + fechas[posicion]);
+                        System.out.println("Total: $" + totales[posicion]);
+                    }
                     break;
 
                 case 6:
+                    mostrarClientesOrdenados();
+                    break;
+
+                case 7:
                     mostrarDespedida();
                     break;
 
                 default:
-                    System.out.println("Opción no válida, elige entre 1 y 6\n");
+                    System.out.println("Opción no válida, elige entre 1 y 7\n");
             }
 
-        } while (opcion != 6);
+        } while (opcion != 7);
     }
 }
