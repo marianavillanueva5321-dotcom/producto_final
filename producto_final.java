@@ -1,10 +1,19 @@
 package producto_final;
+
+import java.util.Scanner;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.FileWriter;
+import java.io.FileReader;
+import java.io.PrintWriter;
 import java.util.Scanner;
 
 public class producto_final {
 
     static Scanner scanner = new Scanner(System.in);
-
+//Para que el programa acceda al archivo y guarde copia
+   static final String ARCHIVO = "informacionCliente" + File.separator + "ArchivoCliente.txt";
 // Nombres de los servicios
     static String[] servicios = {"Corte de cabello", "Shampoo especial","Tinte de cabello", "Peinado"};
 
@@ -255,7 +264,42 @@ public class producto_final {
         double totalPagar = subtotal - descuento + iva;
         return totalPagar;
     }
-
+ // Guardar información en un archivo
+static void guardarEnArchivo() {
+    try (PrintWriter escritor = new PrintWriter(new FileWriter(ARCHIVO))) {
+        for (int i = 0; i < totalClientes; i++) {
+            escritor.println(nombres[i] + "|" + fechas[i] + "|" + totales[i]);
+        }
+    } catch (IOException e) {
+        System.out.println("No se guardo en el archivo: " + e.getMessage());
+    }
+}
+      // Lee el archivo y carga los clientes en los arreglos y devuelve cuantos hay en total.
+    static int cargarDesdeArchivo() {
+        File archivo = new File(ARCHIVO);
+        if (!archivo.exists()) {
+            return 0;
+        }
+        try (BufferedReader lector = new BufferedReader(new FileReader(archivo))) {
+            String linea;
+            while ((linea = lector.readLine()) != null && totalClientes < MAX) {
+            String[] partes = linea.split("\\|");
+            if (partes.length != 3) {
+                continue; // linea con formato incorrecto
+            }
+            double total;
+            try {
+                total = Double.parseDouble(partes[2]);
+            } catch (NumberFormatException e) {
+                continue; // total dañado
+            }
+                guardarCliente(partes[0], partes[1], total);
+        }
+    } catch (IOException e) {
+            System.out.println("No se pudo leer el archivo: " + e.getMessage());
+    }
+        return totalClientes;
+   }
     static int pedirFormaPago() {
         int opcionPago;
         do {
@@ -326,6 +370,12 @@ public class producto_final {
         double totalPagar = 0;
         int opcionPago = 0;
 
+//carga los datos y los muestra
+        int recuperados = cargarDesdeArchivo();
+        if (recuperados > 0) {
+            System.out.println("Se recuperaron " + recuperados + " cliente(s) del archivo " + ARCHIVO + "\n");
+        }
+
         do {
             mostrarMenu();
             opcion = leerEntero();
@@ -393,6 +443,7 @@ public class producto_final {
                             cantidadPeinados = 0;
 
                             pagado = true;
+                            guardarEnArchivo(); 
                             System.out.println("Pago registrado");
                         }
                     }
