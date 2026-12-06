@@ -64,13 +64,20 @@ public class producto_final {
 
     static String pedirFecha() {
         String fechaCita;
+        boolean valida;
         do {
             System.out.print("Ingrese la fecha (dia/mes/año): ");
             fechaCita = scanner.nextLine().trim();
-            if (fechaCita.isEmpty()) {
-                System.out.println("La fecha no puede quedar vacía.");
+            String[] partes = fechaCita.split("/");
+            valida = partes.length == 3
+                && partes[0].matches("\\d{2}")
+                && partes[1].matches("\\d{2}")
+                && partes[2].matches("\\d{4}");
+
+            if (!valida) {
+                System.out.println("Fecha no es correcta. Usa el (formato dd/mm/aaaa)");
             }
-        } while (fechaCita.isEmpty());
+        } while (!valida);
 
         return fechaCita;
     }
@@ -218,9 +225,16 @@ public class producto_final {
 
 // Calculos
     static String pedirCupon() {
+    String cupon;
+    do{
         System.out.println("¿Tiene cupon? (si/no)");
-        return scanner.nextLine();
-    }
+        cupon = scanner.nextLine().trim();
+        if (!cupon.equalsIgnoreCase("si") && !cupon.equalsIgnoreCase("no")) {
+            System.out.println("Respuesta no válida. Escribe si o no");
+        }
+    } while (!cupon.equalsIgnoreCase("si") && !cupon.equalsIgnoreCase("no"));
+    return cupon;
+    } 
 
     static double calcularDescuento(double subtotal, String cupon) {
         double descuento;
