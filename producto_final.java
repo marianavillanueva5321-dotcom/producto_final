@@ -13,7 +13,7 @@ public class producto_final {
 
     static Scanner scanner = new Scanner(System.in);
 //Para que el programa acceda al archivo y guarde copia
-   static final String ARCHIVO = "informacionCliente" + File.separator + "ArchivoCliente.txt";
+static final String ARCHIVO = "guardar.txt";
 // Nombres de los servicios
     static String[] servicios = {"Corte de cabello", "Shampoo especial","Tinte de cabello", "Peinado"};
 
@@ -481,6 +481,7 @@ static void guardarEnArchivo() {
                     break;
 
                 case 7:
+                    guardarEnArchivo();
                     mostrarDespedida();
                     break;
 
